@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentaCare — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="indexstyle.css">
+
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="mark">Denta<span>Care</span></div>
+    <div class="sub">Admin Panel</div>
+    <div class="role-badge">🛡️ Admin</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" data-page="dashboard"><span class="icon">🏠</span><span>Dashboard</span></button>
+    <button class="nav-item" data-page="doctors"><span class="icon">👨‍⚕️</span><span>Doctors</span></button>
+    <button class="nav-item" data-page="appointments"><span class="icon">📅</span><span>Appointments</span></button>
+    <button class="nav-item" data-page="calendar"><span class="icon">🗓️</span><span>Calendar</span></button>
+    <button class="nav-item" data-page="patients"><span class="icon">👥</span><span>Patients</span></button>
+    <button class="nav-item" data-page="reports"><span class="icon">📊</span><span>Reports</span></button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="doc-card">
+      <div class="doc-avatar" id="sidebar-avatar" style="background:linear-gradient(135deg,#0D7377,#C9A84C)">A</div>
+      <div class="doc-info">
+        <div class="name" id="sidebar-name">Admin</div>
+        <div class="role">Administrator</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">🚪 <span>Logout</span></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search patients…" id="globalSearch" oninput="globalSearchFn(this.value)">
+      </div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon teal">📅</div><span class="stat-badge up">Total</span></div>
+          <div class="stat-num" id="stat-total-appt">0</div>
+          <div class="stat-label">Total Appointments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon gold">⏳</div><span class="stat-badge up">Today</span></div>
+          <div class="stat-num" id="stat-pending">0</div>
+          <div class="stat-label">Pending Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon red">❌</div><span class="stat-badge down">Week</span></div>
+          <div class="stat-num" id="stat-cancelled">0</div>
+          <div class="stat-label">Cancellations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-icon blue">👥</div><span class="stat-badge up">Total</span></div>
+          <div class="stat-num" id="stat-patients">0</div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">Today's Schedule</div>
+        <button class="btn btn-primary" onclick="openModal()">＋ New Appointment</button>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Patient</th><th>Time</th><th>Service</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="dashboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTORS PAGE -->
+    <div class="page" id="page-doctors">
+      <div class="section-header">
+        <div class="section-title">Doctor Profiles</div>
+        <button class="btn btn-primary" onclick="openDoctorModal()">＋ Add Doctor</button>
+      </div>
+      <div class="doctors-grid" id="doctors-grid"></div>
+    </div>
+
+    <!-- APPOINTMENTS PAGE -->
+    <div class="page" id="page-appointments">
+      <div class="section-header">
+        <div class="section-title">All Appointments</div>
+        <button class="btn btn-primary" onclick="openModal()">＋ New Appointment</button>
+      </div>
+      <div class="patients-toolbar">
+        <div class="filter-tabs" id="appt-filters">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="Confirmed">Confirmed</button>
+          <button class="filter-tab" data-filter="Pending">Pending</button>
+          <button class="filter-tab" data-filter="Completed">Completed</button>
+          <button class="filter-tab" data-filter="Cancelled">Cancelled</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Service</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="appt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR PAGE -->
+    <div class="page" id="page-calendar">
+      <div class="section-header">
+        <div class="section-title">Appointment Calendar</div>
+        <button class="btn btn-primary" onclick="openModal()">＋ New Appointment</button>
+      </div>
+      <div class="calendar-grid">
+        <div class="card">
+          <div class="cal-header">
+            <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+            <span class="cal-month" id="cal-month-label"></span>
+            <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="cal-body">
+            <div class="cal-weekdays">
+              <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div>
+              <div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div><div class="cal-weekday">Sat</div>
+            </div>
+            <div class="cal-days" id="cal-days"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="time-slots">
+            <div class="slot-title" id="slot-date-label">Select a date</div>
+            <div class="slots-list" id="slots-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS PAGE -->
+    <div class="page" id="page-patients">
+      <div class="section-header">
+        <div class="section-title">Patient Records</div>
+        <button class="btn btn-primary" onclick="openPatientModal()">＋ Add Patient</button>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Patient</th><th>Age</th><th>Phone</th><th>Last Visit</th><th>Total Visits</th><th>Actions</th></tr></thead>
+            <tbody id="patients-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="section-header"><div class="section-title">Reports & Analytics</div></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-icon teal" style="margin-bottom:12px;font-size:28px">✅</div><div class="stat-num" id="r-completed">0</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-icon gold" style="margin-bottom:12px;font-size:28px">🔄</div><div class="stat-num" id="r-confirmed">0</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card"><div class="stat-icon red" style="margin-bottom:12px;font-size:28px">🚫</div><div class="stat-num" id="r-cancelled">0</div><div class="stat-label">Cancelled</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Service Breakdown</div></div>
+      <div class="card" style="padding:24px" id="service-breakdown"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="overlay" id="appt-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modal-title">New Appointment</div><div class="modal-sub">Fill in the details below</div></div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="form-group"><label>Patient Name *</label><input type="text" id="f-name" placeholder="e.g. Juan dela Cruz"></div>
+        <div class="form-group"><label>Phone Number</label><input type="text" id="f-phone" placeholder="+63 9XX XXX XXXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date *</label><input type="date" id="f-date"></div>
+        <div class="form-group"><label>Time *</label><input type="time" id="f-time"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Service *</label>
+          <select id="f-service">
+            <option value="">— Select Service —</option>
+            <option>Teeth Cleaning</option><option>Tooth Extraction</option><option>Dental Filling</option>
+            <option>Root Canal</option><option>Braces Consultation</option><option>Teeth Whitening</option>
+            <option>Dental Crown</option><option>Dentures</option><option>X-Ray</option><option>Check-up</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Doctor</label><select id="f-doctor"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Status</label>
+          <select id="f-status"><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select>
+        </div>
+        <div class="form-group"><label>Age</label><input type="number" id="f-age" placeholder="e.g. 28" min="1" max="120"></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="f-notes" placeholder="Any special notes or concerns…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppointment()">Save Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOCTOR MODAL -->
+<div class="overlay" id="doctor-overlay" onclick="closeDoctorModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="doc-modal-title">Add Doctor</div><div class="modal-sub">Create a new doctor profile</div></div>
+      <button class="close-btn" onclick="closeDoctorModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="doc-edit-id">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="img-upload-area" onclick="document.getElementById('doc-img-input').click()">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Click to upload doctor photo<br><small>JPG, PNG up to 2MB</small></div>
+        </div>
+        <img id="doc-img-preview" class="img-preview" src="" alt="Preview">
+        <input type="file" id="doc-img-input" accept="image/*" style="display:none" onchange="previewDocImg(this)">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="doc-name-input" placeholder="e.g. Dr. Maria Reyes"></div>
+        <div class="form-group"><label>Specialization *</label>
+          <select id="doc-spec">
+            <option value="">— Select —</option>
+            <option>General Dentist</option><option>Orthodontist</option><option>Oral Surgeon</option>
+            <option>Periodontist</option><option>Endodontist</option><option>Prosthodontist</option>
+            <option>Pediatric Dentist</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Experience</label><input type="text" id="doc-exp" placeholder="e.g. 8 years"></div>
+        <div class="form-group"><label>Availability</label>
+          <select id="doc-avail"><option value="available">Available</option><option value="unavailable">Unavailable</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Schedule</label><input type="text" id="doc-sched" placeholder="e.g. Mon–Fri, 8AM–5PM"></div>
+      <div class="form-group"><label>Bio / About</label><textarea id="doc-bio" placeholder="Brief professional bio…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDoctorModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDoctor()">Save Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT MODAL -->
+<div class="overlay" id="patient-overlay" onclick="closePatientModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">Add Patient</div><div class="modal-sub">Register a new patient</div></div>
+      <button class="close-btn" onclick="closePatientModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="p-name" placeholder="Full name"></div>
+        <div class="form-group"><label>Age *</label><input type="number" id="p-age" placeholder="Age"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input type="text" id="p-phone" placeholder="+63 9XX XXX XXXX"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="p-email" placeholder="email@example.com"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input type="text" id="p-address" placeholder="Home address"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closePatientModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePatient()">Add Patient</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="indexscript.js"></script>
+</body>
+</html>

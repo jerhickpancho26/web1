@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentaCare — Patient Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F9F5EF;
+    --deep: #1A1A2E;
+    --teal: #0D7377;
+    --teal-light: #14A085;
+    --teal-pale: #E8F5F4;
+    --gold: #C9A84C;
+    --red: #E05C5C;
+    --gray: #8A8FA3;
+    --border: #E2DDD6;
+    --white: #FFFFFF;
+    --shadow: 0 8px 40px rgba(13,115,119,0.10);
+    --radius: 18px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--deep); min-height:100vh; }
+
+  /* TOP NAV */
+  .topnav {
+    background:var(--white); border-bottom:1px solid var(--border);
+    padding:0 40px; display:flex; align-items:center; justify-content:space-between;
+    height:66px; position:sticky; top:0; z-index:100; box-shadow:0 2px 20px rgba(0,0,0,0.04);
+  }
+  .nav-brand { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--deep); }
+  .nav-brand span { color:var(--teal-light); }
+  .nav-links { display:flex; gap:4px; }
+  .nav-link {
+    padding:8px 16px; border-radius:10px; font-size:13px; font-weight:500;
+    cursor:pointer; border:none; background:transparent; color:var(--gray);
+    font-family:'DM Sans',sans-serif; transition:all .2s;
+  }
+  .nav-link:hover { background:var(--teal-pale); color:var(--teal); }
+  .nav-link.active { background:var(--teal-pale); color:var(--teal); font-weight:600; }
+  .nav-right { display:flex; align-items:center; gap:12px; }
+  .user-chip {
+    display:flex; align-items:center; gap:10px; padding:7px 14px;
+    background:var(--cream); border:1px solid var(--border); border-radius:12px;
+    font-size:13px; font-weight:500; cursor:pointer;
+  }
+  .user-chip-avatar {
+    width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--teal-light));
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff;
+  }
+  .logout-link {
+    padding:8px 16px; border-radius:10px; font-size:13px; font-weight:500; cursor:pointer;
+    border:1.5px solid var(--border); background:transparent; color:var(--gray); transition:all .2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .logout-link:hover { border-color:var(--red); color:var(--red); }
+
+  /* HERO */
+  .hero {
+    background:linear-gradient(135deg, var(--deep) 0%, #0D4A4E 60%, #0D7377 100%);
+    padding:48px 40px 60px; position:relative; overflow:hidden;
+  }
+  .hero::after {
+    content:''; position:absolute; right:-100px; top:-100px;
+    width:400px; height:400px; border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,0.05) 0%,transparent 70%);
+  }
+  .hero-inner { max-width:1100px; margin:0 auto; }
+  .hero-greeting { font-size:14px; color:rgba(255,255,255,0.5); margin-bottom:8px; text-transform:uppercase; letter-spacing:1.5px; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; color:#fff; margin-bottom:12px; }
+  .hero-title em { color:var(--teal-light); font-style:italic; }
+  .hero-sub { font-size:15px; color:rgba(255,255,255,0.6); max-width:480px; line-height:1.7; }
+  .hero-stats { display:flex; gap:32px; margin-top:36px; }
+  .hero-stat { text-align:center; }
+  .hero-stat-num { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:#fff; }
+  .hero-stat-label { font-size:12px; color:rgba(255,255,255,0.5); margin-top:3px; text-transform:uppercase; letter-spacing:1px; }
+
+  /* MAIN CONTENT */
+  .main { max-width:1100px; margin:0 auto; padding:36px 40px; }
+
+  /* PAGES */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* SECTION */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .section-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:600; color:var(--deep); }
+
+  /* CARDS */
+  .card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+  .card-pad { padding:24px; }
+
+  /* BUTTON */
+  .btn { padding:10px 22px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; transition:all .2s; display:inline-flex; align-items:center; gap:7px; }
+  .btn-primary { background:linear-gradient(135deg,var(--teal),var(--teal-light)); color:#fff; }
+  .btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+  .btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--deep); }
+  .btn-outline:hover { border-color:var(--teal); color:var(--teal); }
+  .btn-sm { padding:7px 14px; font-size:12px; }
+  .btn-danger { background:var(--red); color:#fff; }
+
+  /* APPOINTMENT BOOK */
+  .booking-layout { display:grid; grid-template-columns:1fr 360px; gap:24px; }
+
+  /* DOCTOR CARDS */
+  .doctors-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px; }
+  .doc-card-p {
+    background:var(--white); border-radius:16px; border:2px solid var(--border);
+    padding:24px; text-align:center; cursor:pointer; transition:all .25s;
+  }
+  .doc-card-p:hover { border-color:var(--teal); transform:translateY(-3px); box-shadow:var(--shadow); }
+  .doc-card-p.selected { border-color:var(--teal); background:var(--teal-pale); }
+  .doc-avatar-p {
+    width:70px; height:70px; border-radius:50%; margin:0 auto 12px;
+    background:var(--teal-pale); display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:700; color:var(--teal); border:3px solid var(--teal);
+    object-fit:cover;
+  }
+  .doc-name-p { font-family:'Playfair Display',serif; font-size:15px; font-weight:600; color:var(--deep); }
+  .doc-spec-p { font-size:11px; color:var(--teal); font-weight:600; text-transform:uppercase; letter-spacing:.7px; margin-top:3px; }
+  .doc-exp-p { font-size:12px; color:var(--gray); margin-top:6px; }
+  .doc-sched-p { font-size:11px; color:var(--gray); margin-top:4px; }
+
+  /* FORM */
+  .form-group { margin-bottom:18px; }
+  .form-group label { display:block; font-size:11px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:.8px; margin-bottom:7px; }
+  .form-group input, .form-group select, .form-group textarea { width:100%; padding:11px 14px; border-radius:10px; border:1.5px solid var(--border); background:var(--cream); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--deep); outline:none; transition:border .2s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--teal); background:#fff; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  /* BADGES */
+  .badge { display:inline-block; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+  .badge-confirmed  { background:#E8F8EF; color:#27A96B; }
+  .badge-pending    { background:#FFF8E3; color:#C9A84C; }
+  .badge-cancelled  { background:#FEF0F0; color:var(--red); }
+  .badge-completed  { background:#EEF2FF; color:#5A7FD6; }
+
+  /* MY APPTS */
+  .appt-card {
+    background:var(--white); border-radius:16px; border:1px solid var(--border);
+    padding:20px 24px; display:flex; align-items:center; gap:20px; transition:all .2s;
+    margin-bottom:14px;
+  }
+  .appt-card:hover { border-color:var(--teal-light); box-shadow:var(--shadow); }
+  .appt-date-block {
+    min-width:64px; height:64px; border-radius:14px;
+    background:linear-gradient(135deg,var(--teal),var(--teal-light));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff; flex-shrink:0;
+  }
+  .appt-date-block .month { font-size:10px; text-transform:uppercase; letter-spacing:1px; opacity:.8; }
+  .appt-date-block .day { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; line-height:1; }
+  .appt-info { flex:1; }
+  .appt-service { font-size:15px; font-weight:600; color:var(--deep); }
+  .appt-meta { font-size:12px; color:var(--gray); margin-top:4px; }
+  .appt-actions { display:flex; gap:8px; }
+
+  /* SUMMARY CARD */
+  .booking-summary {
+    background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
+    box-shadow:var(--shadow); padding:24px; position:sticky; top:84px;
+  }
+  .summary-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:600; margin-bottom:16px; }
+  .summary-row { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .summary-row:last-of-type { border-bottom:none; }
+  .summary-label { color:var(--gray); }
+  .summary-value { font-weight:600; color:var(--deep); text-align:right; max-width:180px; }
+
+  /* PROFILE PAGE */
+  .profile-grid { display:grid; grid-template-columns:280px 1fr; gap:24px; }
+  .profile-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); padding:32px 24px; text-align:center; }
+  .profile-avatar { width:90px; height:90px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--teal-light)); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:700; color:#fff; margin:0 auto 16px; }
+  .profile-name { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--deep); }
+  .profile-role { font-size:12px; color:var(--teal); font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+  .profile-stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+  .profile-stat { background:var(--cream); border-radius:12px; padding:14px; }
+  .profile-stat-num { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--deep); }
+  .profile-stat-label { font-size:11px; color:var(--gray); margin-top:2px; }
+
+  /* TOAST */
+  .toast-container { position:fixed; bottom:28px; right:28px; z-index:500; display:flex; flex-direction:column; gap:10px; }
+  .toast { background:var(--deep); color:#fff; padding:14px 20px; border-radius:14px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:10px; box-shadow:0 8px 30px rgba(0,0,0,.2); animation:toastIn .3s ease; max-width:320px; }
+  @keyframes toastIn { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
+  .toast.success { border-left:4px solid #27A96B; }
+  .toast.error   { border-left:4px solid var(--red); }
+  .toast.info    { border-left:4px solid var(--teal-light); }
+
+  .empty-state { text-align:center; padding:60px 20px; color:var(--gray); }
+  .empty-state .icon { font-size:48px; margin-bottom:16px; }
+
+  /* MODAL */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:center; justify-content:center; }
+  .overlay.open { display:flex; }
+  .modal { background:var(--white); border-radius:24px; width:520px; max-width:94vw; max-height:90vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,.2); animation:slideUp .3s ease; }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-header { padding:28px 32px 0; display:flex; align-items:flex-start; justify-content:space-between; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; }
+  .modal-sub { font-size:13px; color:var(--gray); margin-top:4px; }
+  .close-btn { width:34px; height:34px; border-radius:8px; background:var(--cream); border:1px solid var(--border); cursor:pointer; font-size:18px; color:var(--gray); display:flex; align-items:center; justify-content:center; transition:all .2s; }
+  .close-btn:hover { background:var(--red); color:#fff; border-color:var(--red); }
+  .modal-body { padding:24px 32px 32px; }
+  .modal-footer { padding:0 32px 32px; display:flex; gap:12px; justify-content:flex-end; }
+
+  @media(max-width:900px) {
+    .topnav { padding:0 20px; }
+    .main { padding:24px 20px; }
+    .booking-layout, .profile-grid { grid-template-columns:1fr; }
+    .hero { padding:32px 20px 40px; }
+    .hero-title { font-size:26px; }
+    .hero-stats { gap:20px; }
+    .form-row { grid-template-columns:1fr; }
+    .nav-links { display:none; }
+  }
+  ::-webkit-scrollbar{ width:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-brand">Denta<span>Care</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goPage('home')">🏠 Home</button>
+    <button class="nav-link" onclick="goPage('book')">📅 Book Appointment</button>
+    <button class="nav-link" onclick="goPage('my-appts')">📋 My Appointments</button>
+    <button class="nav-link" onclick="goPage('doctors')">👨‍⚕️ Our Doctors</button>
+    <button class="nav-link" onclick="goPage('profile')">👤 Profile</button>
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-chip-avatar" id="nav-avatar">P</div>
+      <span id="nav-name">Patient</span>
+    </div>
+    <button class="logout-link" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero-section">
+  <div class="hero-inner">
+    <div class="hero-greeting">Welcome back</div>
+    <div class="hero-title">Hello, <em id="hero-name">Patient</em> 👋</div>
+    <div class="hero-sub">Manage your dental appointments, view your history, and meet our expert dental team.</div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" id="h-total">0</div><div class="hero-stat-label">Appointments</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="h-upcoming">0</div><div class="hero-stat-label">Upcoming</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" id="h-completed">0</div><div class="hero-stat-label">Completed</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="section-header">
+      <div class="section-title">Your Upcoming Appointments</div>
+      <button class="btn btn-primary" onclick="goPage('book')">＋ Book New</button>
+    </div>
+    <div id="home-appts-list"></div>
+
+    <div class="section-header" style="margin-top:36px">
+      <div class="section-title">Quick Actions</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+      <div class="card card-pad" style="cursor:pointer;text-align:center;transition:all .2s" onclick="goPage('book')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+        <div style="font-size:36px;margin-bottom:12px">📅</div>
+        <div style="font-weight:600;color:var(--deep)">Book Appointment</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:4px">Schedule a new visit</div>
+      </div>
+      <div class="card card-pad" style="cursor:pointer;text-align:center;transition:all .2s" onclick="goPage('doctors')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+        <div style="font-size:36px;margin-bottom:12px">👨‍⚕️</div>
+        <div style="font-weight:600;color:var(--deep)">Our Doctors</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:4px">Meet the team</div>
+      </div>
+      <div class="card card-pad" style="cursor:pointer;text-align:center;transition:all .2s" onclick="goPage('my-appts')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+        <div style="font-size:36px;margin-bottom:12px">📋</div>
+        <div style="font-weight:600;color:var(--deep)">History</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:4px">Past appointments</div>
+      </div>
+      <div class="card card-pad" style="cursor:pointer;text-align:center;transition:all .2s" onclick="goPage('profile')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+        <div style="font-size:36px;margin-bottom:12px">👤</div>
+        <div style="font-weight:600;color:var(--deep)">My Profile</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:4px">Edit account info</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK PAGE -->
+  <div class="page" id="page-book">
+    <div class="section-header">
+      <div class="section-title">Book an Appointment</div>
+    </div>
+    <div class="booking-layout">
+      <div>
+        <div style="margin-bottom:24px">
+          <div style="font-size:13px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px">1. Choose a Doctor</div>
+          <div class="doctors-grid" id="book-doctors-grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
+        </div>
+        <div class="card card-pad">
+          <div style="font-size:13px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;margin-bottom:18px">2. Appointment Details</div>
+          <div class="form-row">
+            <div class="form-group"><label>Date *</label><input type="date" id="b-date" oninput="updateSummary()"></div>
+            <div class="form-group"><label>Preferred Time *</label><input type="time" id="b-time" oninput="updateSummary()"></div>
+          </div>
+          <div class="form-group"><label>Service *</label>
+            <select id="b-service" onchange="updateSummary()">
+              <option value="">— Select Service —</option>
+              <option>Teeth Cleaning</option><option>Tooth Extraction</option><option>Dental Filling</option>
+              <option>Root Canal</option><option>Braces Consultation</option><option>Teeth Whitening</option>
+              <option>Dental Crown</option><option>Dentures</option><option>X-Ray</option><option>Check-up</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Notes / Concerns</label><textarea id="b-notes" placeholder="Describe any pain, concerns, or previous dental history…" style="min-height:90px"></textarea></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14px" onclick="submitBooking()">Confirm Appointment →</button>
+        </div>
+      </div>
+      <div>
+        <div class="booking-summary">
+          <div class="summary-title">📋 Booking Summary</div>
+          <div class="summary-row"><span class="summary-label">Doctor</span><span class="summary-value" id="sum-doctor">Not selected</span></div>
+          <div class="summary-row"><span class="summary-label">Service</span><span class="summary-value" id="sum-service">—</span></div>
+          <div class="summary-row"><span class="summary-label">Date</span><span class="summary-value" id="sum-date">—</span></div>
+          <div class="summary-row"><span class="summary-label">Time</span><span class="summary-value" id="sum-time">—</span></div>
+          <div class="summary-row"><span class="summary-label">Patient</span><span class="summary-value" id="sum-patient">—</span></div>
+          <div style="margin-top:16px;padding:14px;background:var(--teal-pale);border-radius:12px;font-size:12px;color:var(--teal)">
+            💡 Your appointment will be reviewed and confirmed by the clinic within 24 hours.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY APPOINTMENTS PAGE -->
+  <div class="page" id="page-my-appts">
+    <div class="section-header">
+      <div class="section-title">My Appointments</div>
+      <button class="btn btn-primary" onclick="goPage('book')">＋ Book New</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap" id="my-filter-tabs">
+      <button class="btn btn-outline btn-sm my-ftab active" data-f="all" onclick="filterMyAppts('all',this)">All</button>
+      <button class="btn btn-outline btn-sm my-ftab" data-f="Pending" onclick="filterMyAppts('Pending',this)">Pending</button>
+      <button class="btn btn-outline btn-sm my-ftab" data-f="Confirmed" onclick="filterMyAppts('Confirmed',this)">Confirmed</button>
+      <button class="btn btn-outline btn-sm my-ftab" data-f="Completed" onclick="filterMyAppts('Completed',this)">Completed</button>
+      <button class="btn btn-outline btn-sm my-ftab" data-f="Cancelled" onclick="filterMyAppts('Cancelled',this)">Cancelled</button>
+    </div>
+    <div id="my-appts-list"></div>
+  </div>
+
+  <!-- DOCTORS PAGE -->
+  <div class="page" id="page-doctors">
+    <div class="section-header"><div class="section-title">Our Dental Team</div></div>
+    <div class="doctors-grid" id="patient-doctors-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div class="page" id="page-profile">
+    <div class="section-header"><div class="section-title">My Profile</div></div>
+    <div class="profile-grid">
+      <div>
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar">P</div>
+          <div class="profile-name" id="profile-name">Patient</div>
+          <div class="profile-role">Patient Account</div>
+          <div class="profile-stats">
+            <div class="profile-stat"><div class="profile-stat-num" id="pstat-total">0</div><div class="profile-stat-label">Total Visits</div></div>
+            <div class="profile-stat"><div class="profile-stat-num" id="pstat-upcoming">0</div><div class="profile-stat-label">Upcoming</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card card-pad">
+          <div style="font-size:16px;font-family:'Playfair Display',serif;font-weight:600;margin-bottom:20px">Account Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="pf-name" placeholder="Your full name"></div>
+            <div class="form-group"><label>Age</label><input type="number" id="pf-age" placeholder="Age"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone</label><input type="text" id="pf-phone" placeholder="+63 9XX XXX XXXX"></div>
+            <div class="form-group"><label>Username</label><input type="text" id="pf-username" readonly style="opacity:.6"></div>
+          </div>
+          <div class="form-group"><label>New Password</label><input type="password" id="pf-pass" placeholder="Leave blank to keep current password"></div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- CANCEL CONFIRM MODAL -->
+<div class="overlay" id="cancel-overlay">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <div><div class="modal-title">Cancel Appointment</div><div class="modal-sub">This action cannot be undone.</div></div>
+      <button class="close-btn" onclick="document.getElementById('cancel-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--gray);line-height:1.7">Are you sure you want to cancel this appointment? The clinic will be notified.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="document.getElementById('cancel-overlay').classList.remove('open')">Keep It</button>
+      <button class="btn btn-danger" id="confirm-cancel-btn">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ── AUTH CHECK ─────────────────────────────────────────────
+const currentUser = JSON.parse(localStorage.getItem('denta_current_user'));
+if (!currentUser) window.location.href = 'login.html';
+
+// Update UI with user info
+document.getElementById('nav-avatar').textContent = (currentUser.name||'P').charAt(0).toUpperCase();
+document.getElementById('nav-name').textContent = currentUser.name || 'Patient';
+document.getElementById('hero-name').textContent = currentUser.name?.split(' ')[0] || 'Patient';
+document.getElementById('profile-avatar').textContent = (currentUser.name||'P').charAt(0).toUpperCase();
+document.getElementById('profile-name').textContent = currentUser.name || 'Patient';
+
+function doLogout() {
+  localStorage.removeItem('denta_current_user');
+  window.location.href = 'login.html';
+}
+
+// ── DATA ──────────────────────────────────────────────────
+const COLORS = ['#0D7377','#C9A84C','#E05C5C','#5A7FD6','#27A96B','#E0775C','#9B59B6'];
+function colorFor(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
+function initials(name) { return name.split(' ').slice(0,2).map(w=>w[0]?.toUpperCase()||'').join(''); }
+function fmtDate(d) { return d ? new Date(d+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}) : '—'; }
+function fmtTime(t) { if(!t) return '—'; const [h,m]=t.split(':'); return `${+h%12||12}:${m} ${+h>=12?'PM':'AM'}`; }
+function nextId(arr) { return arr.length ? Math.max(...arr.map(a=>a.id))+1 : 1; }
+
+function getDoctors() { return JSON.parse(localStorage.getItem('denta_doctors')) || []; }
+function getAppts() { return JSON.parse(localStorage.getItem('denta_appts') || '[]'); }
+function getPatients() { return JSON.parse(localStorage.getItem('denta_patients') || '[]'); }
+
+// Get this patient's appointments (match by name)
+function myAppts() {
+  const all = getAppts();
+  const name = currentUser.name?.toLowerCase();
+  return all.filter(a => a.name?.toLowerCase() === name);
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navMap = {'home':0,'book':1,'my-appts':2,'doctors':3,'profile':4};
+  const navLinks = document.querySelectorAll('.nav-link');
+  if (navMap[page]!==undefined) navLinks[navMap[page]]?.classList.add('active');
+  renderCurrent(page);
+}
+
+function renderCurrent(page) {
+  if(page==='home')     renderHome();
+  if(page==='book')     renderBookPage();
+  if(page==='my-appts') renderMyAppts('all');
+  if(page==='doctors')  renderDoctorPage();
+  if(page==='profile')  renderProfilePage();
+}
+
+// ── HOME ──────────────────────────────────────────────────
+function renderHome() {
+  const my = myAppts();
+  const today = new Date().toISOString().split('T')[0];
+  const upcoming = my.filter(a => a.date >= today && a.status !== 'Cancelled');
+  const completed = my.filter(a => a.status === 'Completed');
+  document.getElementById('h-total').textContent = my.length;
+  document.getElementById('h-upcoming').textContent = upcoming.length;
+  document.getElementById('h-completed').textContent = completed.length;
+
+  const list = upcoming.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const container = document.getElementById('home-appts-list');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📅</div><p>No upcoming appointments. <a href="#" onclick="goPage('book');return false;" style="color:var(--teal);font-weight:600">Book one now →</a></p></div>`;
+    return;
+  }
+  container.innerHTML = list.map(a => apptCardHTML(a)).join('');
+}
+
+// ── BOOK PAGE ─────────────────────────────────────────────
+let selectedDoctor = null;
+function renderBookPage() {
+  const doctors = getDoctors();
+  const grid = document.getElementById('book-doctors-grid');
+  grid.innerHTML = doctors.map(d => {
+    const imgHtml = d.image
+      ? `<img src="${d.image}" class="doc-avatar-p" style="width:60px;height:60px;display:block">`
+      : `<div class="doc-avatar-p" style="width:60px;height:60px">${initials(d.name)}</div>`;
+    const isSel = selectedDoctor?.id === d.id;
+    return `<div class="doc-card-p ${isSel?'selected':''}" onclick="selectBookDoctor(${d.id})">
+      <div style="display:flex;justify-content:center">${imgHtml}</div>
+      <div class="doc-name-p">${d.name}</div>
+      <div class="doc-spec-p">${d.specialization||''}</div>
+      <div class="doc-sched-p">🕐 ${d.schedule||'Contact clinic'}</div>
+    </div>`;
+  }).join('') || '<p style="color:var(--gray);font-size:13px">No doctors available. Please contact the clinic.</p>';
+  // Set today as default date
+  if (!document.getElementById('b-date').value) document.getElementById('b-date').value = new Date().toISOString().split('T')[0];
+  updateSummary();
+}
+
+function selectBookDoctor(id) {
+  const doctors = getDoctors();
+  selectedDoctor = doctors.find(d=>d.id===id) || null;
+  renderBookPage();
+  updateSummary();
+}
+
+function updateSummary() {
+  document.getElementById('sum-doctor').textContent = selectedDoctor?.name || 'Not selected';
+  document.getElementById('sum-service').textContent = document.getElementById('b-service').value || '—';
+  const dateVal = document.getElementById('b-date').value;
+  document.getElementById('sum-date').textContent = dateVal ? fmtDate(dateVal) : '—';
+  const timeVal = document.getElementById('b-time').value;
+  document.getElementById('sum-time').textContent = timeVal ? fmtTime(timeVal) : '—';
+  document.getElementById('sum-patient').textContent = currentUser.name || '—';
+}
+
+function submitBooking() {
+  const date = document.getElementById('b-date').value;
+  const time = document.getElementById('b-time').value;
+  const service = document.getElementById('b-service').value;
+  if (!selectedDoctor) { showToast('Please select a doctor.','error'); return; }
+  if (!date || !time || !service) { showToast('Please fill in date, time and service.','error'); return; }
+
+  const appts = getAppts();
+  const newAppt = {
+    id: nextId(appts),
+    name: currentUser.name,
+    phone: currentUser.phone || '',
+    date, time, service,
+    doctor: selectedDoctor.name,
+    status: 'Pending',
+    age: currentUser.age || null,
+    notes: document.getElementById('b-notes').value.trim()
+  };
+  appts.push(newAppt);
+  localStorage.setItem('denta_appts', JSON.stringify(appts));
+
+  // Update patient record
+  const patients = getPatients();
+  const existing = patients.find(p=>p.name?.toLowerCase()===currentUser.name?.toLowerCase());
+  if (existing) { existing.lastVisit=date; existing.visits=(existing.visits||0)+1; }
+  else { patients.push({id:nextId(patients),name:currentUser.name,age:currentUser.age||null,phone:currentUser.phone||'',email:'',address:'',lastVisit:date,visits:1}); }
+  localStorage.setItem('denta_patients', JSON.stringify(patients));
+
+  showToast('Appointment booked! Pending clinic confirmation.','success');
+  document.getElementById('b-service').value = '';
+  document.getElementById('b-time').value = '';
+  document.getElementById('b-notes').value = '';
+  selectedDoctor = null;
+  setTimeout(() => goPage('my-appts'), 1200);
+}
+
+// ── MY APPOINTMENTS ────────────────────────────────────────
+let myFilter = 'all';
+function renderMyAppts(filter) {
+  myFilter = filter;
+  let list = myAppts();
+  if (filter !== 'all') list = list.filter(a=>a.status===filter);
+  list.sort((a,b) => a.date===b.date ? a.time.localeCompare(b.time) : b.date.localeCompare(a.date));
+  const container = document.getElementById('my-appts-list');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No appointments in this category.</p></div>`;
+    return;
+  }
+  container.innerHTML = list.map(a => apptCardHTML(a, true)).join('');
+}
+
+function filterMyAppts(f, btn) {
+  document.querySelectorAll('.my-ftab').forEach(t=>{t.style.background='';t.style.color='';t.style.borderColor='';});
+  btn.style.background = 'var(--deep)'; btn.style.color = '#fff'; btn.style.borderColor = 'var(--deep)';
+  renderMyAppts(f);
+}
+
+function apptCardHTML(a, showCancel=false) {
+  const d = new Date(a.date+'T00:00');
+  const month = d.toLocaleDateString('en-PH',{month:'short'}).toUpperCase();
+  const day = d.getDate();
+  const badgeMap = {Confirmed:'badge-confirmed',Pending:'badge-pending',Cancelled:'badge-cancelled',Completed:'badge-completed'};
+  const canCancel = showCancel && (a.status==='Pending'||a.status==='Confirmed');
+  return `<div class="appt-card">
+    <div class="appt-date-block"><div class="month">${month}</div><div class="day">${day}</div></div>
+    <div class="appt-info">
+      <div class="appt-service">${a.service}</div>
+      <div class="appt-meta">🕐 ${fmtTime(a.time)} &nbsp;·&nbsp; 👨‍⚕️ ${a.doctor} &nbsp;·&nbsp; <span class="badge ${badgeMap[a.status]||''}">${a.status}</span></div>
+      ${a.notes?`<div style="font-size:12px;color:var(--gray);margin-top:4px;font-style:italic">"${a.notes}"</div>`:''}
+    </div>
+    <div class="appt-actions">
+      ${canCancel?`<button class="btn btn-danger btn-sm" onclick="confirmCancel(${a.id})">✕ Cancel</button>`:''}
+    </div>
+  </div>`;
+}
+
+function confirmCancel(id) {
+  const overlay = document.getElementById('cancel-overlay');
+  overlay.classList.add('open');
+  document.getElementById('confirm-cancel-btn').onclick = () => {
+    const appts = getAppts();
+    const idx = appts.findIndex(a=>a.id===id);
+    if (idx>=0) { appts[idx].status='Cancelled'; localStorage.setItem('denta_appts',JSON.stringify(appts)); }
+    overlay.classList.remove('open');
+    showToast('Appointment cancelled.','info');
+    renderMyAppts(myFilter);
+  };
+}
+
+// ── DOCTORS PAGE ──────────────────────────────────────────
+function renderDoctorPage() {
+  const doctors = getDoctors();
+  const grid = document.getElementById('patient-doctors-grid');
+  if (!doctors.length) { grid.innerHTML = `<div class="empty-state"><div class="icon">👨‍⚕️</div><p>No doctors listed yet.</p></div>`; return; }
+  grid.innerHTML = doctors.map(d => {
+    const imgHtml = d.image
+      ? `<img src="${d.image}" style="width:80px;height:80px;border-radius:50%;border:3px solid var(--teal);object-fit:cover;margin:0 auto 14px;display:block">`
+      : `<div style="width:80px;height:80px;border-radius:50%;border:3px solid var(--teal);background:var(--teal-pale);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--teal);margin:0 auto 14px">${initials(d.name)}</div>`;
+    return `<div class="card card-pad" style="text-align:center;transition:all .2s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      ${imgHtml}
+      <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--deep)">${d.name}</div>
+      <div style="font-size:11px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.7px;margin-top:3px">${d.specialization||''}</div>
+      <div style="font-size:12px;color:var(--gray);margin:10px 0;line-height:1.6">${d.bio||''}</div>
+      <div style="font-size:11px;color:var(--gray)">🕐 ${d.schedule||'Contact clinic'}</div>
+      <div style="font-size:11px;color:var(--gray);margin-top:4px">⏱ ${d.experience||''} experience</div>
+      <button class="btn btn-primary btn-sm" style="margin-top:14px;width:100%;justify-content:center" onclick="selectBookDoctor(${d.id});goPage('book')">Book with ${d.name.split(' ')[1]||d.name}</button>
+    </div>`;
+  }).join('');
+}
+
+// ── PROFILE PAGE ──────────────────────────────────────────
+function renderProfilePage() {
+  const my = myAppts();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('pstat-total').textContent = my.length;
+  document.getElementById('pstat-upcoming').textContent = my.filter(a=>a.date>=today&&a.status!=='Cancelled').length;
+  document.getElementById('pf-name').value = currentUser.name || '';
+  document.getElementById('pf-age').value = currentUser.age || '';
+  document.getElementById('pf-phone').value = currentUser.phone || '';
+  document.getElementById('pf-username').value = currentUser.username || '';
+}
+
+function saveProfile() {
+  const name = document.getElementById('pf-name').value.trim();
+  if (!name) { showToast('Name is required.','error'); return; }
+  currentUser.name = name;
+  currentUser.age = document.getElementById('pf-age').value || null;
+  currentUser.phone = document.getElementById('pf-phone').value.trim();
+  const newPass = document.getElementById('pf-pass').value;
+  if (newPass) {
+    if (newPass.length < 6) { showToast('Password must be at least 6 characters.','error'); return; }
+    currentUser.password = newPass;
+  }
+  // Update in users list
+  const users = JSON.parse(localStorage.getItem('denta_users')||'[]');
+  const idx = users.findIndex(u=>u.username===currentUser.username);
+  if (idx>=0) users[idx]={...users[idx],...currentUser};
+  localStorage.setItem('denta_users', JSON.stringify(users));
+  localStorage.setItem('denta_current_user', JSON.stringify(currentUser));
+  // Update display
+  document.getElementById('nav-name').textContent = currentUser.name;
+  document.getElementById('nav-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('hero-name').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('profile-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('profile-name').textContent = currentUser.name;
+  document.getElementById('pf-pass').value = '';
+  showToast('Profile updated!','success');
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(40px)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); },3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
